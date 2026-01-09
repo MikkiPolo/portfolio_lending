@@ -91,15 +91,39 @@ document.addEventListener('DOMContentLoaded', () => {
         }, index * 150);
     });
     
-    // --- 5. ВОСПРОИЗВЕДЕНИЕ ВИДЕО ПРИ НАВЕДЕНИИ ---
-    // (Этот код не менялся и работает)
-    document.querySelectorAll('.project-card-hover').forEach(card => {
-        const video = card.querySelector('video');
-        if (video) {
-            card.addEventListener('mouseenter', () => video.play().catch(e => {}));
-            card.addEventListener('mouseleave', () => video.pause());
+    // --- 5. АВТОВОСПРОИЗВЕДЕНИЕ ВИДЕО (ДЕСКТОП + МОБИЛЬНЫЕ) ---
+    const projectVideos = document.querySelectorAll('.project-card-hover video');
+
+    if (projectVideos.length) {
+        const playVideo = (video) => video.play().catch(() => {});
+
+        projectVideos.forEach(video => {
+            video.autoplay = true;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.setAttribute('muted', '');
+            video.setAttribute('playsinline', '');
+            video.addEventListener('loadeddata', () => playVideo(video));
+        });
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    const vid = entry.target;
+                    if (entry.isIntersecting) {
+                        playVideo(vid);
+                    } else {
+                        vid.pause();
+                    }
+                });
+            }, { threshold: 0.35 });
+
+            projectVideos.forEach(video => observer.observe(video));
+        } else {
+            projectVideos.forEach(video => playVideo(video));
         }
-    });
+    }
 
     // --- 6. ЛОГИКА ЧАТ-БОТА ---
     // (Этот код не менялся и работает)
